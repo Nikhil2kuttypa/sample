@@ -1,0 +1,76 @@
+const video = document.getElementById('video');
+const canvas = document.getElementById('output');
+const ctx = canvas.getContext('2d');
+const warning = document.getElementById('warning');
+
+let detector;
+
+// Define “perimeter” zone (example: allowed movement in center box)
+const perimeter = { xMin: 150, xMax: 490, yMin: 100, yMax: 380 };
+
+async function initCamera() {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: { width: 640, height: 480 },
+  });
+  video.srcObject = stream;
+  await video.play();
+}
+
+async function initDetector() {
+  const model = poseDetection.SupportedModels.MoveNet;
+  const detectorConfig = { modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING };
+  detector = await poseDetection.createDetector(model, detectorConfig);
+}
+
+function drawPerimeter() {
+  ctx.strokeStyle = '#00FF88';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(perimeter.xMin, perimeter.yMin, perimeter.xMax - perimeter.xMin, perimeter.yMax - perimeter.yMin);
+}
+
+function isOutsidePerimeter(keypoints) {
+  const importantPoints = ['nose', 'left_hip', 'right_hip']; // Check center of body
+  for (const kp of keypoints) {
+    if (importantPoints.includes(kp.name) && kp.score > 0.5) {
+      const { x, y } = kp;
+      if (x < perimeter.xMin || x > perimeter.xMax || y < perimeter.yMin || y > perimeter.yMax) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+async function runPose() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawPerimeter();
+
+  const poses = await detector.estimatePoses(video);
+  if (poses.length > 0) {
+    const keypoints = poses[0].keypoints;
+    drawSkeleton(keypoints);
+    const outside = isOutsidePerimeter(keypoints);
+    warning.classList.toggle('hidden', !outside);
+  }
+
+  requestAnimationFrame(runPose);
+}
+
+function drawSkeleton(keypoints) {
+  ctx.fillStyle = 'cyan';
+  for (const kp of keypoints) {
+    if (kp.score > 0.5) {
+      ctx.beginPath();
+      ctx.arc(kp.x, kp.y, 4, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+  }
+}
+
+async function start() {
+  await initCamera();
+  await initDetector();
+  runPose();
+}
+
+start();

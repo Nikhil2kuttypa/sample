@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pose Estimation & Movement Alert</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.18.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose"></script>
+</head>
+<body>
+  <h1>AI Kinesiology Pose Monitor</h1>
+  <div class="container">
+    <video id="video" playsinline></video>
+    <canvas id="output"></canvas>
+    <div id="warning" class="hidden">⚠️ Stay within perimeter!</div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
